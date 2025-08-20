@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>منصة الجرابيع التعليمية</title>
+    <style>
+        /* --- General Styling & Variables --- */
+        :root {
+            --primary-color: #4a90e2;
+            --secondary-color: #50e3c2;
+            --background-color: #f4f7fc;
+            --text-color: #333;
+            --card-bg-color: #ffffff;
+            --border-color: #e0e0e0;
+            --shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            --transition-speed: 0.3s;
+        }
+
+        .dark-mode {
+            --background-color: #1a1a2e;
+            --text-color: #e0e0e0;
+            --card-bg-color: #162447;
+            --border-color: #3a3a5a;
+            --shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Cairo', 'Segoe UI', sans-serif;
+            background-color: var(--background-color);
+            color: var(--text-color);
+            transition: background-color var(--transition-speed), color var(--transition-speed);
+            overflow-x: hidden;
+            padding-bottom: 60px; /* Space for footer */
+        }
+
+        .page {
+            display: none;
+            min-height: calc(100vh - 160px); /* Adjust for header and footer */
+            opacity: 0;
+            transition: opacity 0.5s ease-in-out;
+            padding-top: 100px;
+        }
+
+        .page.active { display: block; opacity: 1; }
+        .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+
+        /* --- Header --- */
+        header {
+            position: fixed;
+            width: 100%;
+            top: 0;
+            left: 0;
+            background-color: var(--card-bg-color);
+            box-shadow: var(--shadow);
+            padding: 15px 50px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+            transition: background-color var(--transition-speed);
+        }
+
+        .logo { font-size: 28px; font-weight: bold; color: var(--primary-color); cursor: pointer; }
+        .nav-right { display: flex; align-items: center; gap: 25px; }
+        .social-icons a { margin: 0 10px; }
+        .social-icons img { width: 32px; height: 32px; transition: transform 0.2s; }
+        .social-icons a:hover img { animation: shake 0.5s; }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-3px) rotate(-3deg); }
+            75% { transform: translateX(3px) rotate(3deg); }
+        }
+
+        .theme-switcher { cursor: pointer; font-size: 24px; }
+        .auth-buttons button, .user-profile .logout-btn { background-color: var(--primary-color); color: white; border: none; padding: 10px 20px; border-radius: 25px; cursor: pointer; font-size: 16px; font-weight: bold; transition: background-color 0.3s, transform 0.2s; }
+        .auth-buttons button:hover, .user-profile .logout-btn:hover { background-color: #357ABD; transform: translateY(-2px); }
+        .auth-buttons button:last-child { background-color: transparent; color: var(--primary-color); border: 2px solid var(--primary-color); }
+
+        .user-profile { position: relative; }
+        .profile-icon { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+        .profile-icon img { width: 45px; height: 45px; border-radius: 50%; object-fit: cover; border: 2px solid var(--border-color); }
+        .profile-icon .fa-user { font-size: 24px; width: 45px; height: 45px; display: flex; justify-content: center; align-items: center; background-color: var(--primary-color); color: white; border-radius: 50%; border: 2px solid var(--border-color); }
+        
+        .profile-dropdown { display: none; position: absolute; left: 0; top: 60px; background-color: var(--card-bg-color); border-radius: 10px; box-shadow: var(--shadow); width: 280px; padding: 20px; border: 1px solid var(--border-color); }
+        .profile-dropdown.show { display: block; }
+        .profile-dropdown a { color: var(--primary-color); text-decoration: none; display: block; margin-bottom: 15px; font-weight: bold; }
+        .profile-dropdown h3, .profile-dropdown p { word-wrap: break-word; }
+        .profile-dropdown p { margin-bottom: 15px; }
+
+        /* --- Forms --- */
+        .form-container { max-width: 500px; margin: 40px auto; padding: 40px; background-color: var(--card-bg-color); border-radius: 15px; box-shadow: var(--shadow); }
+        .form-container h2 { text-align: center; margin-bottom: 30px; color: var(--primary-color); }
+        .input-group { margin-bottom: 20px; position: relative; }
+        .input-group label { display: block; margin-bottom: 8px; font-weight: bold; }
+        .input-group input, .input-group select { width: 100%; padding: 12px; border: 1px solid var(--border-color); border-radius: 8px; background-color: var(--background-color); color: var(--text-color); font-size: 16px; }
+        .password-wrapper { position: relative; }
+        .password-wrapper .toggle-password { position: absolute; left: 15px; top: 50%; transform: translateY(-50%); cursor: pointer; color: #aaa; }
+        .form-container button { width: 100%; padding: 15px; background-color: var(--secondary-color); border: none; color: #fff; font-size: 18px; font-weight: bold; border-radius: 8px; cursor: pointer; transition: background-color 0.3s, transform 0.2s; }
+        .form-container button:hover { background-color: #45c9b0; transform: translateY(-2px); }
+        .form-link { display: block; text-align: center; margin-top: 20px; color: var(--primary-color); cursor: pointer; text-decoration: none; }
+
+        /* --- Dashboard & Subjects --- */
+        .cards-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 40px; }
+        .card { background-color: var(--card-bg-color); border-radius: 15px; padding: 40px 20px; box-shadow: var(--shadow); cursor: pointer; transition: transform 0.3s, box-shadow 0.3s; text-align: center; }
+        .card:hover { transform: translateY(-10px); box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15); }
+        .card i { font-size: 60px; margin-bottom: 20px; color: var(--primary-color); }
+        .card h2 { font-size: 28px; color: var(--text-color); }
+
+        /* --- Lectures & Messages --- */
+        .no-content-message {
+            text-align: center;
+            padding: 50px;
+            background-color: var(--card-bg-color);
+            border-radius: 15px;
+            box-shadow: var(--shadow);
+        }
+        .no-content-message i { font-size: 60px; color: var(--primary-color); margin-bottom: 20px; }
+        .no-content-message h2 { font-size: 28px; margin-bottom: 10px; }
+        .no-content-message p { font-size: 18px; color: var(--text-color); opacity: 0.8; }
+        
+        .lecture-item { background: var(--card-bg-color); padding: 20px; border-radius: 10px; margin-bottom: 30px; box-shadow: var(--shadow); }
+        .lecture-item h3 { margin-bottom: 15px; font-size: 24px; text-align: center; }
+        .video-wrapper { position: relative; }
+        .video-container { position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden; max-width: 100%; background: #000; border-radius: 10px; margin: 0 auto; }
+        .video-container iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0; }
+        .lock-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.7); display: flex; flex-direction: column; justify-content: center; align-items: center; color: white; border-radius: 10px; z-index: 10; text-align: center; padding: 10px;}
+        .lock-overlay i { font-size: 60px; margin-bottom: 20px; }
+        .lock-overlay .buy-btn { background-color: var(--secondary-color); color: white; padding: 12px 25px; border-radius: 25px; cursor: pointer; font-size: 18px; font-weight: bold; border: none; transition: background-color 0.3s; margin-top: 15px; }
+        .lock-overlay .buy-btn:hover { background-color: #45c9b0; }
+
+        /* --- Profile Page --- */
+        .profile-container { max-width: 700px; margin: 20px auto; background: var(--card-bg-color); padding: 40px; border-radius: 15px; box-shadow: var(--shadow); }
+        .profile-header { display: flex; flex-direction: column; align-items: center; margin-bottom: 30px; }
+        .profile-pic-container { position: relative; margin-bottom: 20px; }
+        #profile-img { width: 150px; height: 150px; border-radius: 50%; object-fit: cover; border: 4px solid var(--primary-color); }
+        .change-pic-label { position: absolute; bottom: 5px; right: 5px; background: var(--secondary-color); color: white; width: 40px; height: 40px; border-radius: 50%; display: flex; justify-content: center; align-items: center; cursor: pointer; }
+        #change-pic-input { display: none; }
+        .profile-details p { font-size: 18px; margin-bottom: 12px; border-bottom: 1px solid var(--border-color); padding-bottom: 10px; }
+        .profile-details p strong { color: var(--primary-color); margin-left: 10px; }
+
+        /* --- Footer --- */
+        .app-footer {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background-color: var(--card-bg-color);
+            color: var(--text-color);
+            padding: 10px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
+            z-index: 1000;
+        }
+        .footer-content { display: flex; align-items: center; gap: 20px; font-size: 14px; }
+        .whatsapp-link { display: flex; align-items: center; gap: 8px; color: #25D366; text-decoration: none; font-weight: bold; }
+        .whatsapp-link i { font-size: 24px; }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <header>
+        <div class="logo">منصة الجرابيع</div>
+        <div class="nav-right">
+             <div class="social-icons">
+                <a href="https://www.facebook.com/omar.ashraf.960403" target="_blank"><img src="https://upload.wikimedia.org/wikipedia/commons/5/51/Facebook_f_logo_%282019%29.svg" alt="Facebook"></a>
+                <a href="https://www.youtube.com/@OmarAshraf7lbsaa" target="_blank"><img src="https://upload.wikimedia.org/wikipedia/commons/0/09/YouTube_full-color_icon_%282017%29.svg" alt="YouTube"></a>
+            </div>
+            <div class="theme-switcher"><i class="fas fa-moon"></i></div>
+            <div class="auth-buttons">
+                <button id="loginBtn">تسجيل دخول</button>
+                <button id="signupBtn">إنشاء حساب</button>
+            </div>
+            <div class="user-profile" style="display: none;">
+                <div class="profile-icon">
+                    <img id="header-profile-pic" src="" alt="Profile Picture" style="display:none;">
+                    <i id="header-profile-icon" class="fas fa-user"></i>
+                </div>
+                <div class="profile-dropdown">
+                    <a href="#" id="profile-page-link">إدارة الملف الشخصي</a>
+                    <h3 id="profile-name"></h3>
+                    <p id="profile-email"></p>
+                    <p><strong>الرصيد:</strong> <span id="profile-balance"></span></p>
+                    <button class="logout-btn">تسجيل خروج</button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <!-- Dynamic Pages -->
+        <div id="homePage" class="page active"></div>
+        <div id="loginPage" class="page"></div>
+        <div id="signupPage" class="page"></div>
+        <div id="dashboardPage" class="page"></div>
+        <div id="subjectsPage" class="page"></div>
+        <div id="lecturesPage" class="page"></div>
+        <div id="profilePage" class="page"></div>
+    </main>
+
+    <footer class="app-footer">
+        <span>© جميع الحقوق محفوظة</span>
+        <div class="footer-content">
+            <a href="https://wa.me/201274550579" target="_blank" class="whatsapp-link">
+                <i class="fab fa-whatsapp"></i>
+                <span>للاستفسار والدعم</span>
+            </a>
+        </div>
+    </footer>
+
+    <script>
+    document.addEventListener('DOMContentLoaded', () => {
+        // --- State and Constants ---
+        let pageHistory = ['homePage'];
+        let loggedInUser = null;
+
+        const COURSES = {
+            chem_intro: { id: 'chem_intro', name: 'المحاضرة التأسيسية كيمياء', videoId: 'ZxSLUTfXFCM', price: 250 },
+            arabic_intro: { id: 'arabic_intro', name: 'المحاضرة التأسيسية للغة العربية', videoId: '5jwkHJpIBx4', price: 250 },
+            bio_intro: { id: 'bio_intro', name: 'المحاضرة التأسيسية للأحياء', videoId: '76LSZnl6F6s', price: 250 }
+        };
+
+        const pageTemplates = {
+            homePage: `<div class="container" style="text-align: center; padding-top: 100px;"><h1>مرحباً بك في منصة الجرابيع التعليمية</h1><p style="font-size: 20px;">ابدأ رحلتك التعليمية معنا.</p></div>`,
+            loginPage: `<div class="form-container"><h2>تسجيل الدخول</h2><form id="loginForm"><div class="input-group"><label for="loginEmail">البريد الإلكتروني</label><input type="email" id="loginEmail" required></div><div class="input-group"><label for="loginPassword">كلمة المرور</label><div class="password-wrapper"><input type="password" id="loginPassword" required><i class="fas fa-eye toggle-password"></i></div></div><button type="submit">دخول</button></form></div>`,
+            signupPage: `
+                <div class="form-container">
+                    <h2>إنشاء حساب جديد</h2>
+                    <form id="signupForm">
+                        <div class="input-group"><label for="firstName">الاسم الأول</label><input type="text" id="firstName" required></div>
+                        <div class="input-group"><label for="studentPhone">رقم هاتف الطالب</label><input type="tel" id="studentPhone" required></div>
+                        <div class="input-group"><label for="governorate">المحافظة</label><select id="governorate" required><option value="">اختر محافظتك</option><option>القاهرة</option><option>الجيزة</option><option>الأسكندرية</option><option>الدقهلية</option><option>الشرقية</option><option>المنوفية</option><option>القليوبية</option><option>البحيرة</option><option>الغربية</option><option>كفر الشيخ</option><option>دمياط</option><option>بورسعيد</option><option>الإسماعيلية</option><option>السويس</option><option>شمال سيناء</option><option>جنوب سيناء</option><option>البحر الأحمر</option><option>الوادي الجديد</option><option>مطروح</option><option>الفيوم</option><option>بني سويف</option><option>المنيا</option><option>أسيوط</option><option>سوهاج</option><option>قنا</option><option>الأقصر</option><option>أسوان</option></select></div>
+                        <div class="input-group"><label for="signupEmail">البريد الإلكتروني</label><input type="email" id="signupEmail" required></div>
+                        <div class="input-group"><label for="signupPassword">كلمة المرور</label><div class="password-wrapper"><input type="password" id="signupPassword" required><i class="fas fa-eye toggle-password"></i></div></div>
+                        <button type="submit">إنشاء الحساب</button>
+                    </form>
+                </div>`,
+            dashboardPage: `<div class="container"><h1 style="text-align:center; margin-bottom:40px;">اختر الصف الدراسي</h1><div class="cards-grid"><div class="card" data-grade="1"><i class="fas fa-graduation-cap"></i><h2>الصف الأول الثانوي</h2></div><div class="card" data-grade="2"><i class="fas fa-book-open"></i><h2>الصف الثاني الثانوي</h2></div><div class="card" data-grade="3"><i class="fas fa-atom"></i><h2>الصف الثالث الثانوي</h2></div></div></div>`,
+            subjectsPage: `<div class="container"><h1 style="text-align:center; margin-bottom:40px;">مواد الصف الثالث الثانوي</h1><div class="cards-grid"><div class="card" data-subject="chem_intro"><i class="fas fa-flask"></i><h2>الكيمياء</h2></div><div class="card" data-subject="arabic_intro"><i class="fas fa-pen-nib"></i><h2>اللغة العربية</h2></div><div class="card" data-subject="bio_intro"><i class="fas fa-dna"></i><h2>الأحياء</h2></div></div></div>`,
+            lecturesPage: `<div class="container" id="lecture-content"></div>`,
+            profilePage: `<div class="profile-container"><div class="profile-header"><div class="profile-pic-container"><img id="profile-img" src="" alt="Profile Picture"><label for="change-pic-input" class="change-pic-label"><i class="fas fa-camera"></i></label><input type="file" id="change-pic-input" accept="image/*"></div><h2 id="profile-page-name"></h2></div><div class="profile-details"><p><strong>البريد الإلكتروني:</strong> <span id="profile-page-email"></span></p><p><strong>رقم الهاتف:</strong> <span id="profile-page-phone"></span></p><p><strong>المحافظة:</strong> <span id="profile-page-governorate"></span></p><p><strong>الرصيد الحالي:</strong> <span id="profile-page-balance"></span></p></div></div>`
+        };
+
+        // --- Page & History Management ---
+        function showPage(pageId, addToHistory = true) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            const page = document.getElementById(pageId);
+            if (page) {
+                if (!page.innerHTML.trim() || ['lecturesPage', 'profilePage'].includes(pageId)) {
+                    page.innerHTML = pageTemplates[pageId] || '';
+                }
+                page.classList.add('active');
+            }
+
+            if (addToHistory && pageHistory[pageHistory.length - 1] !== pageId) {
+                pageHistory.push(pageId);
+                history.pushState({pageId}, null, `#${pageId}`);
+            }
+            window.scrollTo(0, 0);
+            bindEventListenersForPage(pageId);
+        }
+        
+        window.onpopstate = (event) => {
+            if (pageHistory.length > 1) {
+                pageHistory.pop();
+                const prevPage = pageHistory[pageHistory.length - 1] || (loggedInUser ? 'dashboardPage' : 'homePage');
+                showPage(prevPage, false);
+            }
+        };
+
+        // --- Event Binding ---
+        function bindEventListenersForPage(pageId) {
+            if (pageId === 'loginPage') document.getElementById('loginForm')?.addEventListener('submit', handleLogin);
+            if (pageId === 'signupPage') document.getElementById('signupForm')?.addEventListener('submit', handleSignup);
+            if (pageId === 'dashboardPage') document.querySelectorAll('.card[data-grade]').forEach(c => c.addEventListener('click', handleGradeSelection));
+            if (pageId === 'subjectsPage') document.querySelectorAll('.card[data-subject]').forEach(c => c.addEventListener('click', handleSubjectSelection));
+            if (pageId === 'profilePage') {
+                document.getElementById('change-pic-input').addEventListener('change', handleProfilePicChange);
+                populateProfileData();
+            }
+            document.querySelectorAll('.toggle-password:not(.listener-attached)').forEach(icon => {
+                icon.addEventListener('click', (e) => {
+                    const input = e.target.previousElementSibling;
+                    input.type = input.type === 'password' ? 'text' : 'password';
+                    e.target.classList.toggle('fa-eye-slash');
+                    e.target.classList.toggle('fa-eye');
+                });
+                icon.classList.add('listener-attached');
+            });
+        }
+
+        // --- User Authentication & Data ---
+        function handleSignup(e) {
+            e.preventDefault();
+            const email = document.getElementById('signupEmail').value.toLowerCase();
+            const user = {
+                firstName: document.getElementById('firstName').value,
+                email: email,
+                password: document.getElementById('signupPassword').value,
+                phone: document.getElementById('studentPhone').value,
+                governorate: document.getElementById('governorate').value,
+                balance: 500,
+                purchasedCourses: [],
+                profilePic: null
+            };
+            localStorage.setItem(`user_${email}`, JSON.stringify(user));
+            alert('تهانينا! تم إنشاء الحساب بنجاح وكسبت 500 جنيه رصيد هدية.');
+            
+            loginUser(user);
+        }
+
+        function handleLogin(e) {
+            e.preventDefault();
+            const email = document.getElementById('loginEmail').value.toLowerCase();
+            const password = document.getElementById('loginPassword').value;
+            const storedUser = JSON.parse(localStorage.getItem(`user_${email}`));
+
+            if (storedUser && storedUser.password === password) {
+                loginUser(storedUser);
+            } else {
+                alert('البريد الإلكتروني أو كلمة المرور غير صحيحة.');
+            }
+        }
+
+        function loginUser(user) {
+            localStorage.setItem('loggedInUserEmail', user.email);
+            loggedInUser = user;
+            updateUIForLogin();
+            pageHistory = ['dashboardPage'];
+            history.pushState({pageId: 'dashboardPage'}, null, `#dashboardPage`);
+            showPage('dashboardPage', false);
+        }
+
+        function handleLogout() {
+            localStorage.removeItem('loggedInUserEmail');
+            loggedInUser = null;
+            updateUIForLogout();
+            pageHistory = ['homePage'];
+            history.replaceState({pageId: 'homePage'}, null, '#homePage');
+            showPage('homePage', false);
+        }
+
+        // --- UI Updates ---
+        function updateUIForLogin() {
+            document.querySelector('.auth-buttons').style.display = 'none';
+            document.querySelector('.user-profile').style.display = 'block';
+            document.getElementById('profile-name').innerText = loggedInUser.firstName;
+            document.getElementById('profile-email').innerText = loggedInUser.email;
+            updateBalanceDisplay();
+            updateProfilePicDisplay();
+        }
+        
+        function updateBalanceDisplay() {
+            if(document.getElementById('profile-balance')) {
+                document.getElementById('profile-balance').innerText = `${loggedInUser.balance} جنيه مصري`;
+            }
+        }
+
+        function updateProfilePicDisplay() {
+            const headerPic = document.getElementById('header-profile-pic');
+            const headerIcon = document.getElementById('header-profile-icon');
+            if (loggedInUser.profilePic) {
+                headerPic.src = loggedInUser.profilePic;
+                headerPic.style.display = 'block';
+                headerIcon.style.display = 'none';
+            } else {
+                headerPic.style.display = 'none';
+                headerIcon.style.display = 'block';
+            }
+        }
+
+        function updateUIForLogout() {
+            document.querySelector('.auth-buttons').style.display = 'flex';
+            document.querySelector('.user-profile').style.display = 'none';
+            document.querySelector('.profile-dropdown').classList.remove('show');
+        }
+        
+        // --- Course & Lecture Handling ---
+        function handleGradeSelection(e) {
+            const grade = e.currentTarget.dataset.grade;
+            if (grade === '3') {
+                showPage('subjectsPage');
+            } else {
+                showPage('lecturesPage');
+                renderUnavailableLectures();
+            }
+        }
+
+        function handleSubjectSelection(e) {
+            const subject = e.currentTarget.dataset.subject;
+            showPage('lecturesPage');
+            renderLecture(subject);
+        }
+
+        function renderUnavailableLectures() {
+            const contentEl = document.getElementById('lecture-content');
+            contentEl.innerHTML = `
+                <div class="no-content-message">
+                    <i class="fas fa-hourglass-half"></i>
+                    <h2>قريباً...</h2>
+                    <p>المحاضرات غير متوفرة حالياً لعدم بدء الدراسة بعد. تابعنا لمعرفة كل جديد!</p>
+                </div>
+            `;
+        }
+        
+        function renderLecture(courseId) {
+            const contentEl = document.getElementById('lecture-content');
+            const course = COURSES[courseId];
+            if (!course) return;
+
+            const isPurchased = loggedInUser.purchasedCourses.includes(course.id);
+            contentEl.innerHTML = `
+                <div class="lecture-item">
+                    <h3>${course.name}</h3>
+                    <div class="video-wrapper">
+                        ${!isPurchased ? `
+                        <div class="lock-overlay" id="lock-${course.id}">
+                            <i class="fas fa-lock"></i>
+                            <h3>المحاضرة مغلقة</h3>
+                            <p>شاهد هذه المحاضرة مقابل ${course.price} جنيه</p>
+                            <button class="buy-btn" data-course-id="${course.id}" data-price="${course.price}">شراء المحاضرة</button>
+                        </div>` : ''}
+                        <div class="video-container">
+                            <iframe src="https://www.youtube.com/embed/${isPurchased ? course.videoId : ''}" title="${course.name}" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+                        </div>
+                    </div>
+                </div>`;
+
+            if (!isPurchased) {
+                document.querySelector('.buy-btn').addEventListener('click', handlePurchase);
+            }
+        }
+
+        function handlePurchase(e) {
+            const courseId = e.target.dataset.courseId;
+            const price = parseInt(e.target.dataset.price);
+
+            if (loggedInUser.balance >= price) {
+                loggedInUser.balance -= price;
+                loggedInUser.purchasedCourses.push(courseId);
+                localStorage.setItem(`user_${loggedInUser.email}`, JSON.stringify(loggedInUser));
+                alert('تم الشراء بنجاح! يمكنك الآن مشاهدة المحاضرة.');
+                updateBalanceDisplay();
+                renderLecture(courseId);
+            } else {
+                alert('رصيدك غير كافٍ لإتمام عملية الشراء.');
+            }
+        }
+
+        // --- Profile Page Handling ---
+        function populateProfileData() {
+            document.getElementById('profile-img').src = loggedInUser.profilePic || 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0iI2EwYTBhMCI+PHBhdGggZD0iTTEyIDJDNi40OCAyIDIgNi40OCAyIDEyczQuNDggMTAgMTAgMTAgMTAtNC40OCAxMC0xMFMxNy41MiAyIDEyIDJ6bTAgM2MxLjY2IDAgMyAxLjM0IDMgM3MtMS4zNCAzLTMgMy0zLTEuMzQtMy0zIDEuMzQtMyAzLTN6bTAgMTRjLTIuMzMgMC00LjMyLTEuMDYtNS43Mi0yLjc0Yy4wMy0uOTguMzQtMS44Ny44Ni0yLjY3YzEuMDctMS42MyAyLjY2LTIuNTkgNC44Ni0yLjU5czMuNzkgLjk2IDQuODYgMi41OWMuNTIgLjggLjgzIDEuNjkuODYgMi42N0MxNi4zMiAxOC4xNCAxNC4zMyAxOSAxMiAxOXoiLz48L3N2Zz4=';
+            document.getElementById('profile-page-name').innerText = loggedInUser.firstName;
+            document.getElementById('profile-page-email').innerText = loggedInUser.email;
+            document.getElementById('profile-page-phone').innerText = loggedInUser.phone;
+            document.getElementById('profile-page-governorate').innerText = loggedInUser.governorate;
+            document.getElementById('profile-page-balance').innerText = `${loggedInUser.balance} جنيه مصري`;
+        }
+        
+        function handleProfilePicChange(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    const imgDataUrl = event.target.result;
+                    document.getElementById('profile-img').src = imgDataUrl;
+                    loggedInUser.profilePic = imgDataUrl;
+                    localStorage.setItem(`user_${loggedInUser.email}`, JSON.stringify(loggedInUser));
+                    updateProfilePicDisplay();
+                }
+                reader.readAsDataURL(file);
+            }
+        }
+        
+        // --- Initial Setup ---
+        function initialize() {
+            // Theme
+            const themeSwitcher = document.querySelector('.theme-switcher i');
+            const isDark = localStorage.getItem('theme') === 'dark';
+            document.body.classList.toggle('dark-mode', isDark);
+            themeSwitcher.classList.toggle('fa-sun', isDark);
+            themeSwitcher.classList.toggle('fa-moon', !isDark);
+
+            themeSwitcher.addEventListener('click', () => {
+                const isDarkNow = document.body.classList.toggle('dark-mode');
+                themeSwitcher.classList.toggle('fa-sun', isDarkNow);
+                themeSwitcher.classList.toggle('fa-moon', !isDarkNow);
+                localStorage.setItem('theme', isDarkNow ? 'dark' : 'light');
+            });
+
+            // Check Login Status
+            const loggedInEmail = localStorage.getItem('loggedInUserEmail');
+            if (loggedInEmail) {
+                const user = JSON.parse(localStorage.getItem(`user_${loggedInEmail}`));
+                if (user) {
+                    loginUser(user);
+                } else { handleLogout(); } // Clean up if user data is missing
+            } else { showPage('homePage', false); }
+
+            // General Navigation Click Handlers
+            document.querySelector('.logo').addEventListener('click', () => showPage(loggedInUser ? 'dashboardPage' : 'homePage'));
+            document.getElementById('loginBtn')?.addEventListener('click', () => showPage('loginPage'));
+            document.getElementById('signupBtn')?.addEventListener('click', () => showPage('signupPage'));
+            document.getElementById('profile-page-link').addEventListener('click', (e) => { e.preventDefault(); showPage('profilePage'); });
+            document.querySelector('.logout-btn').addEventListener('click', handleLogout);
+            document.querySelector('.profile-icon').addEventListener('click', () => document.querySelector('.profile-dropdown').classList.toggle('show'));
+            document.addEventListener('click', (e) => {
+                if (!document.querySelector('.user-profile').contains(e.target)) {
+                    document.querySelector('.profile-dropdown').classList.remove('show');
+                }
+            });
+        }
+
+        initialize();
+    });
+    </script>
+
+</body>
+</html>
